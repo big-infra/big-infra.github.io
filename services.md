@@ -58,14 +58,6 @@ permalink: /services/
 <hr class="rule">
 
 <section class="card">
-  <h2>Valuation Research</h2>
-  <p>Research tools developed for economic value analysis, required return benchmarking and capital-intensity assessment.</p>
-  <a class="button-link primary" href="/services/economic-value-calculator.html">Economic Value Calculator</a>
-</section>
-
-<hr class="rule">
-
-<section class="card">
   <h2>Charges and Fulfillment</h2>
   <p>The request fee for valuation report is <strong>₹2000/-</strong>.</p>
   <ul>
