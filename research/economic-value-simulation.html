@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Economic Value Simulation | Big Infrastructures</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#fff;--fg:#1d2433;--mut:#5b6577;--card:#f4f6fa;--bd:#d5dbe6;--ac:#2f5496;--ac2:#c0392b;--ok:#1e7e4f}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14181f;--fg:#e8ecf3;--mut:#9aa5b8;--card:#1c222c;--bd:#323b4a;--ac:#7fa6ee;--ac2:#ff8a7a;--ok:#5cd394}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14181f;--fg:#e8ecf3;--mut:#9aa5b8;--card:#1c222c;--bd:#323b4a;--ac:#7fa6ee;--ac2:#ff8a7a;--ok:#5cd394}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.service-nav{max-width:1100px;margin:12px auto 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 16px}
+.service-nav a{color:var(--ac);text-decoration:none;font-weight:700;font-size:.9rem;padding:7px 12px;border:1px solid var(--bd);border-radius:999px;background:var(--card)}
+main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:1.4rem;margin:.2em 0}h2{font-size:1.05rem;margin:.2em 0 .5em}h3{font-size:.9rem;margin:.9em 0 .3em;color:var(--mut)}
+.banner{margin:10px 0 14px;padding:10px 12px;border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:8px;background:var(--card);font-weight:700;text-align:center}
+.sub{color:var(--mut);margin:0 0 14px}.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0;font-size:.88rem}
+input{width:100px;padding:5px 7px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit}
+button{padding:7px 11px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit;cursor:pointer}button:hover{border-color:var(--ac)}button:disabled{opacity:.6;cursor:wait}.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.actions input{width:min(260px,100%)}.status{min-height:1.4em}
+table{border-collapse:collapse;width:100%;font-size:.84rem}td,th{padding:4px 6px;border-bottom:1px solid var(--bd);text-align:right}td:first-child,th:first-child{text-align:left}th{color:var(--mut);font-weight:600;position:sticky;top:0;background:var(--card)}
+.wrap{overflow:auto;max-height:420px}.k{color:var(--mut)}.note{font-size:.84rem;color:var(--mut)}canvas{max-height:300px}
+.footer{max-width:1100px;margin:0 auto;padding:22px 16px 32px;border-top:1px solid var(--bd);text-align:center;color:var(--mut)}.footer p{margin:4px 0}.footer strong{color:var(--fg)}
+</style>
+</head>
+<body>
+<nav class="service-nav" aria-label="Research navigation"><a href="/">Home</a><a href="/services/">Services</a><a href="/research/">Research</a><a href="/payments/">Payments</a><a href="/declarations/">Declarations</a></nav>
+<main>
+<h1>Economic Value Simulation</h1>
+<div class="banner">This is a tool developed as a part of active research work of Mr. Yash Lohana</div>
+<p class="sub">Stage 1: circle rate C chases market rate M. Stage 2: M chases economic rate E, which is recomputed from M every year. Land plot (D = 0); values in ₹/sqm; rates in %.</p>
+<div class="grid">
+<section class="card"><h2>Inputs</h2>
+<h3>Starting point</h3>
+<label>Circle rate C₀ <input id="C0" type="number" value="10000"></label>
+<label>Market rate M₀ <input id="M0" type="number" value="60000"></label>
+<label>Years <input id="T" type="number" value="30" min="1" max="100"></label>
+<h3>Economy (year 0)</h3>
+<label>Net rent Y (₹/sqm/yr) <input id="Y" type="number" value="300"></label>
+<label>Land growth g <input id="g" type="number" step="0.1" value="8"></label>
+<label>Inflation i <input id="i" type="number" step="0.1" value="6"></label>
+<label>Safe rate r<sub>fd</sub> <input id="rfd" type="number" step="0.1" value="7"></label>
+<label>Required premium ρ <input id="rho" type="number" step="0.1" value="6"></label>
+<h3>Change per year (flat = 0)</h3>
+<label>Rent growth Y (%) <input id="gY" type="number" step="0.1" value="0"></label>
+<label>Δ g (points) <input id="dg" type="number" step="0.01" value="0"></label>
+<label>Δ i (points) <input id="di" type="number" step="0.01" value="0"></label>
+<label>Δ r<sub>fd</sub> (points) <input id="dr" type="number" step="0.01" value="0"></label>
+<label>Δ ρ (points) <input id="drho" type="number" step="0.01" value="0"></label>
+<h3>Speeds</h3>
+<label>κ<sub>C</sub> (circle rate) <input id="kC" type="number" step="0.01" value="0.06"></label>
+<label>f (market) <input id="f" type="number" step="0.001" value="0.0708"></label>
+<label>f when M falls (blank = f) <input id="fm" type="number" step="0.001" placeholder="ratchet"></label>
+<label>Max C revision % (blank = none) <input id="cap" type="number" step="0.1" placeholder="none"></label>
+<p class="note">Rule: C<sub>t+1</sub> = C<sub>t</sub>(1 + κ<sub>C</sub>U), M<sub>t+1</sub> = M<sub>t</sub> + (E<sub>t</sub> − M<sub>t</sub>)f, with U = (M − C)/M and E = M·r<sub>p</sub><sup>r</sup>/r<sub>E</sub><sup>r</sup>, r<sub>p</sub> = Y/M + g.</p>
+</section>
+<section class="card"><h2>Summary</h2><div id="sum"></div>
+<h3>ρ needed to hold E at its starting value</h3>
+<p class="note">ρ<sub>t</sub> = i − r<sub>fd</sub> + (Y + (g − i)M<sub>t</sub>)/E₀. It is a diagnostic on the simulated M path: the premium capital would have to accept for E not to fall.</p></section>
+</div>
+<div class="grid" style="margin-top:14px">
+<section class="card"><h2>C, M and E over time</h2><canvas id="c1"></canvas></section>
+<section class="card"><h2>Unaccounted share U and non-performing share N</h2><canvas id="c2"></canvas></section>
+<section class="card"><h2>Premium ρ used vs premium needed to hold E</h2><canvas id="c3"></canvas></section>
+</div>
+<section class="card" style="margin-top:14px"><h2>Year by year</h2><div id="tbl" class="wrap"></div></section>
+<section class="card" style="margin-top:14px"><h2>Simulation library</h2>
+<p class="note">Save named snapshots in this browser, then reload or export them later. Saved simulations stay on this device and browser. CSVs keep full precision; input values are as entered and calculated rates/shares are decimal fractions.</p>
+<div class="actions"><input id="runName" type="text" maxlength="100" placeholder="Run name (optional)" aria-label="Run name (optional)"><button id="saveRun" type="button">Save current simulation</button><button id="downloadCurrent" type="button">Download current CSV</button></div>
+<p id="dbStatus" class="note status" role="status" aria-live="polite"></p>
+<div id="savedRuns" class="wrap"></div>
+</section>
+</main>
+<footer class="footer"><p>&copy; 2026 <strong>Mr. Yash Lohana</strong>. All rights reserved.</p><p>This code is licensed for use with proper acknowledgment of ownership.</p></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),charts={};
+let latest={p:null,rows:[]},dbPromise;
+const pc=x=>Number.isFinite(x)?(x*100).toFixed(2)+'%':'—',mo=x=>Number.isFinite(x)?Math.round(x).toLocaleString('en-IN'):'—',nm=x=>Number.isFinite(x)?x.toFixed(3):'—';
+function read(){const v=id=>{const n=parseFloat($(id).value);return Number.isFinite(n)?n:0},o=id=>{const s=$(id).value.trim();return s===''?null:parseFloat(s)};
+return{C0:v('C0'),M0:Math.max(1,v('M0')),T:Math.min(100,Math.max(1,Math.round(v('T')))),Y:v('Y'),g:v('g')/100,i:v('i')/100,rfd:v('rfd')/100,rho:v('rho')/100,gY:v('gY')/100,dg:v('dg')/100,di:v('di')/100,dr:v('dr')/100,drho:v('drho')/100,kC:v('kC'),f:v('f'),fm:o('fm'),cap:o('cap')===null?null:o('cap')/100}}
+function sim(p){const rows=[];let C=p.C0,M=p.M0,E0=NaN;
+for(let t=0;t<=p.T;t++){const Y=p.Y*Math.pow(1+p.gY,t),g=p.g+p.dg*t,i=p.i+p.di*t,rfd=p.rfd+p.dr*t,rho=p.rho+p.drho*t;
+const rp=Y/M+g,rpr=(rp-i)/(1+i),rE=(rfd+rho-i)/(1+i),rreq=rfd+rho;
+const E=rE>0?M*rpr/rE:NaN;if(t===0)E0=E;
+const U=(M-C)/M,N=Number.isFinite(E)?(M-E)/M:NaN;
+const hold=Number.isFinite(E0)&&E0!==0?i-rfd+(Y+(g-i)*M)/E0:NaN;
+rows.push({t,C,M,E,U,N,rho,hold,Ms:rreq>g?Y/(rreq-g):NaN});
+let gC=p.kC*U;if(p.cap!==null&&Math.abs(gC)>p.cap)gC=Math.sign(gC)*p.cap;
+const fe=Number.isFinite(E)&&E<M&&p.fm!==null?p.fm:p.f;
+const Mn=Number.isFinite(E)?M+(E-M)*fe:M;
+C=C*(1+gC);M=Math.max(Mn,1)}return rows}
+function show(){const p=read(),r=sim(p),a=r[0],z=r[r.length-1];latest={p,rows:r};
+const half=r.find(x=>Number.isFinite(x.N)&&x.N<a.N/2);
+const row=(k,v)=>`<tr><td class="k">${k}</td><td>${v}</td></tr>`;
+$('sum').innerHTML='<table>'+row('E₀ (year 0)',mo(a.E))+row('N₀ = (M − E)/M',nm(a.N))+row('U₀ = (M − C)/M',nm(a.U))+row('Fixed point M* = Y/(r<sub>req</sub> − g), year 0',mo(a.Ms))+row(`M after ${p.T} years`,mo(z.M))+row(`E after ${p.T} years`,mo(z.E))+row(`C after ${p.T} years`,mo(z.C))+row(`N after ${p.T} years`,nm(z.N))+row('Years until N is halved',half?half.t:'not within horizon')+row(`ρ needed to hold E at E₀ (year ${p.T})`,pc(z.hold))+'</table>';
+$('tbl').innerHTML='<table><tr><th>Year</th><th>C</th><th>M</th><th>E</th><th>U</th><th>N</th><th>ρ used</th><th>ρ to hold E</th></tr>'+r.map(x=>`<tr><td>${x.t}</td><td>${mo(x.C)}</td><td>${mo(x.M)}</td><td>${mo(x.E)}</td><td>${nm(x.U)}</td><td>${nm(x.N)}</td><td>${pc(x.rho)}</td><td>${pc(x.hold)}</td></tr>`).join('')+'</table>';plots(r)}
+function line(id,labels,sets){if(typeof Chart==='undefined')return;if(charts[id])charts[id].destroy();const s=getComputedStyle(document.documentElement),fg=s.getPropertyValue('--fg').trim(),bd=s.getPropertyValue('--bd').trim();charts[id]=new Chart($(id),{type:'line',data:{labels,datasets:sets.map(d=>({...d,borderWidth:2,pointRadius:0,tension:.15}))},options:{responsive:true,maintainAspectRatio:true,aspectRatio:1.5,animation:false,plugins:{legend:{labels:{color:fg}}},scales:{x:{ticks:{color:fg,maxTicksLimit:10},grid:{color:bd},title:{display:true,text:'Year',color:fg}},y:{ticks:{color:fg},grid:{color:bd}}}}})}
+function plots(r){const s=getComputedStyle(document.documentElement),ac=s.getPropertyValue('--ac').trim(),a2=s.getPropertyValue('--ac2').trim(),ok=s.getPropertyValue('--ok').trim(),L=r.map(x=>x.t),col=k=>r.map(x=>Number.isFinite(x[k])?x[k]:null);line('c1',L,[{label:'C',data:col('C'),borderColor:a2},{label:'M',data:col('M'),borderColor:ac},{label:'E',data:col('E'),borderColor:ok},{label:'M* (fixed point)',data:col('Ms'),borderColor:'#888',borderDash:[6,4]}]);line('c2',L,[{label:'U (unaccounted)',data:col('U'),borderColor:a2},{label:'N (non-performing)',data:col('N'),borderColor:ac}]);line('c3',L,[{label:'ρ used (%)',data:r.map(x=>x.rho*100),borderColor:ac},{label:'ρ to hold E (%)',data:r.map(x=>Number.isFinite(x.hold)?x.hold*100:null),borderColor:ok}])}
+const inputFields=[['C0','Circle rate C₀'],['M0','Market rate M₀'],['T','Years'],['Y','Net rent Y'],['g','Land growth g'],['i','Inflation i'],['rfd','Safe rate r_fd'],['rho','Required premium ρ'],['gY','Rent growth Y'],['dg','Δ g'],['di','Δ i'],['dr','Δ r_fd'],['drho','Δ ρ'],['kC','κ_C'],['f','f'],['fm','f when M falls'],['cap','Max C revision']];const resultFields=[['C','Circle rate C'],['M','Market rate M'],['E','Economic rate E'],['U','Unaccounted share U'],['N','Non-performing share N'],['rho','Premium used ρ'],['hold','Premium to hold E'],['Ms','Fixed-point market rate M*']];
+function inputSnapshot(){return Object.fromEntries(inputFields.map(([id])=>[id,$(id).value]))}
+function openDb(){if(!('indexedDB'in window))return Promise.reject(new Error('This browser does not support local simulation storage.'));return new Promise((resolve,reject)=>{const request=indexedDB.open('economic-value-simulation',1);request.onupgradeneeded=()=>{const database=request.result;if(!database.objectStoreNames.contains('runs'))database.createObjectStore('runs',{keyPath:'id'})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Could not open the simulation database.'));request.onblocked=()=>reject(new Error('The simulation database is blocked by another open page.'))})}
+function getDb(){if(!dbPromise)dbPromise=openDb();return dbPromise}function requestResult(request){return new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Database request failed.'))})}function transactionDone(tx){return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('Database transaction failed.'));tx.onabort=()=>reject(tx.error||new Error('Database transaction was aborted.'))})}
+async function getRuns(){const db=await getDb(),tx=db.transaction('runs','readonly'),done=transactionDone(tx),runs=await requestResult(tx.objectStore('runs').getAll());await done;return runs.sort((a,b)=>b.savedAt.localeCompare(a.savedAt))}
+function csvCell(value){let text=value===null||value===undefined||(typeof value==='number'&&!Number.isFinite(value))?'':String(value);if(typeof value==='string'&&/^[=+\-@]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"'}
+function csvFor(run){const columns=['run_id','run_name','saved_at','year',...inputFields.map(f=>'input_'+f[0]),...resultFields.map(f=>'result_'+f[0])],lines=[columns.map(csvCell).join(',')];for(const row of run.rows)lines.push([run.id||'',run.name||'',run.savedAt,row.t,...inputFields.map(f=>run.inputs[f[0]]),...resultFields.map(f=>row[f[0]])].map(csvCell).join(','));return '\uFEFF'+lines.join('\r\n')}
+function downloadRun(run){const blob=new Blob([csvFor(run)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');const name=(run.name||'simulation').trim().replace(/[<>:"/\\|?*\x00-\x1f]/g,'-').replace(/\s+/g,'-').slice(0,60)||'simulation';a.href=url;a.download=name+'-'+run.savedAt.replace(/[:.]/g,'-')+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function renderRuns(runs){const container=$('savedRuns');container.replaceChildren();if(!runs.length){container.textContent='No saved simulations yet.';return}const table=document.createElement('table'),head=document.createElement('tr');['Run','Saved','Years','Actions'].forEach(text=>{const th=document.createElement('th');th.textContent=text;head.appendChild(th)});table.appendChild(head);for(const run of runs){const tr=document.createElement('tr'),name=document.createElement('td');name.textContent=run.name||'Untitled simulation';const date=document.createElement('td');date.textContent=new Date(run.savedAt).toLocaleString();const years=document.createElement('td');years.textContent=String(run.rows.length-1);const actions=document.createElement('td');const load=document.createElement('button');load.type='button';load.textContent='Load inputs';load.addEventListener('click',()=>{for(const [id,value]of Object.entries(run.inputs))$(id).value=value===null?'':String(value);show();$('dbStatus').textContent='Loaded inputs from “'+(run.name||'Untitled simulation')+'”.'});const csv=document.createElement('button');csv.type='button';csv.textContent='Download CSV';csv.addEventListener('click',()=>downloadRun(run));const remove=document.createElement('button');remove.type='button';remove.textContent='Delete';remove.addEventListener('click',async()=>{remove.disabled=true;try{const db=await getDb(),tx=db.transaction('runs','readwrite'),done=transactionDone(tx);tx.objectStore('runs').delete(run.id);await done;await refreshRuns();$('dbStatus').textContent='Saved simulation deleted.'}catch(error){remove.disabled=false;$('dbStatus').textContent='Could not delete simulation: '+error.message}});actions.append(load,csv,remove);tr.append(name,date,years,actions);table.appendChild(tr)}container.appendChild(table)}
+async function refreshRuns(){const runs=await getRuns();renderRuns(runs)}async function saveRun(){const button=$('saveRun'),run={id:(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(16).slice(2)),name:$('runName').value.trim(),savedAt:new Date().toISOString(),inputs:inputSnapshot(),rows:latest.rows.map(row=>({...row}))};button.disabled=true;try{const db=await getDb();const tx=db.transaction('runs','readwrite'),done=transactionDone(tx);tx.objectStore('runs').add(run);await done;await refreshRuns();$('dbStatus').textContent='Simulation saved.'}catch(error){$('dbStatus').textContent='Could not save simulation: '+error.message}finally{button.disabled=false}}
+$('saveRun').addEventListener('click',saveRun);$('downloadCurrent').addEventListener('click',()=>downloadRun({name:$('runName').value.trim(),savedAt:new Date().toISOString(),inputs:inputSnapshot(),rows:latest.rows}));getDb().then(refreshRuns).catch(error=>{$('dbStatus').textContent='Simulation library unavailable: '+error.message});document.querySelectorAll('input').forEach(e=>e.addEventListener('input',show));window.addEventListener('load',show);matchMedia('(prefers-color-scheme: dark)').addEventListener('change',show);show();
+</script>
+</body>
+</html>
