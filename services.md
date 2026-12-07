@@ -17,7 +17,6 @@ permalink: /services/
   <ul>
     <li>Consent of the client, intended user and valuer is mandatory.</li>
     <li>Purpose of the request must be provided.</li>
-    <li>Request fee must be paid.</li>
     <li>A Non-Disclosure Agreement must be signed.</li>
   </ul>
 </div>
